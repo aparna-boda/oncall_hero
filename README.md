@@ -10,6 +10,12 @@ pinned: false
 
 # OnCall Hero 🦸‍♂️
 
+[![tests](https://github.com/aparna-boda/oncall_hero/actions/workflows/tests.yml/badge.svg)](https://github.com/aparna-boda/oncall_hero/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+[![Live on HF Spaces](https://img.shields.io/badge/%F0%9F%A4%97_Live-HF_Spaces-yellow)](https://aparna05-oncall-hero.hf.space)
+![OpenEnv](https://img.shields.io/badge/framework-OpenEnv-purple)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **Can an LLM agent handle a 3 a.m. pipeline incident? Mostly, not yet.**
 
 🚀 **[Try the live environment on Hugging Face Spaces](https://aparna05-oncall-hero.hf.space)** · Baseline Llama-3.3-70B: **0.99** on the easy task, **0.01** on the hard ones
@@ -33,6 +39,23 @@ The environment ships with 4 progressively harder incident tasks. Each task cont
 | `schema_drift_bigquery` | **Medium** | Upstream tables underwent silent column drops and type drifts. Agent must dodge a decoy code deployment to correctly run two `alter_table` commands. | 0.990 | 0.200 |
 | `cascade_collapse` | **Hard** | A bad `JOIN` deployed in version `3.1.2` corrupts a master table, cascading into 3 downstream SLA breaches. Agent must rollback selectively to `3.1.0` (avoiding the toxic `3.1.1` NULL bug variant) and orchestrate sequential reruns while ignoring a noisy neighbor OOM crash. | 0.990 | 0.010 |
 | `silent_data_corruption` | **Extreme** | The pipeline reports a green `SUCCESS` flag, but upstream APIs dropped `price` variables to 52% NULLs. No literal error occurs. The agent must proactively profile data metrics and apply fixes before verifying. | 0.990 | 0.010 |
+
+---
+
+## How an episode works
+
+```mermaid
+flowchart LR
+    A[🚨 Alert<br/>error + DAG status] --> B{Agent picks<br/>a tool}
+    B -->|diagnose| C[inspect_logs · check_schema<br/>profile_data · check_dependencies]
+    C -->|reveals more context| B
+    B -->|remediate| D[alter_table · rollback_deployment<br/>fix_pipeline_config · scale_up_executor]
+    D --> E[trigger_rerun<br/>notify_stakeholder]
+    E --> F[🧮 Deterministic grader<br/>score 0.01 – 0.99]
+    B -.->|guessing without evidence| G[⚠️ penalty]
+```
+
+The agent starts with almost nothing — just the alert. Each diagnostic tool reveals more of the system (deployment history, schemas, dependency maps, data profiles), so the agent has to *investigate* before it acts. Guessing a fix without evidence is penalised; careful investigation earns step-by-step reward.
 
 ---
 
@@ -90,3 +113,14 @@ cd oncall_hero && uv run server
 ```bash
 cd oncall_hero && openenv push
 ```
+
+### 4. Run the tests
+```bash
+pip install -r requirements.txt pytest
+python -m pytest -q tests
+```
+250 tests cover the environment, graders, rewards and data models, and run automatically on every push via GitHub Actions.
+
+---
+
+Built by **Aparna Kotakonda** · [GitHub](https://github.com/aparna-boda) · [LinkedIn](https://www.linkedin.com/in/aparna-kotakonda/)
