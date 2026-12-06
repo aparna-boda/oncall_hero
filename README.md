@@ -10,6 +10,10 @@ pinned: false
 
 # OnCall Hero 🦸‍♂️
 
+**Can an LLM agent handle a 3 a.m. pipeline incident? Mostly, not yet.**
+
+🚀 **[Try the live environment on Hugging Face Spaces](https://aparna05-oncall-hero.hf.space)** · Baseline Llama-3.3-70B: **0.99** on the easy task, **0.01** on the hard ones
+
 An OpenEnv environment that simulates production data pipeline incidents. AI agents act as an on-call data engineer — receiving alerts, reading error logs, inspecting table metadata, diagnosing root causes, and applying remediation actions to resolve incidents under pressure.
 
 ## Motivation
